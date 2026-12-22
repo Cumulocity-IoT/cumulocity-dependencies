@@ -10,6 +10,8 @@ pipeline {
     }
   }
   options {
+    // held until the next development version is pushed, so that nothing else moves the branch meanwhile
+    lock(resource: "dependencies-release-${env.BRANCH_NAME}")
     timeout(time: 1, unit: 'HOURS')
     disableConcurrentBuilds()
   }
@@ -20,6 +22,8 @@ pipeline {
   stages {
     stage('Prepare') {
       steps {
+        // the checkout happened before the lock was taken, the branch may have moved since
+        sh 'git fetch origin "$BRANCH_NAME" && git reset --hard FETCH_HEAD'
         script {
           VERSIONS.current = sh(returnStdout: true,
               script: '.github/scripts/mvn.sh --non-recursive --quiet exec:exec --define \'exec.executable=echo\' --define \'exec.args=${revision}\''
