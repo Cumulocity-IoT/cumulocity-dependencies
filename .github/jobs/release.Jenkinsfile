@@ -58,6 +58,8 @@ pipeline {
     stage('Finish') {
       steps {
         echo "Publishing changes to git"
+        // people can merge during the release, the push would be rejected without their commits
+        sh 'git fetch origin "$BRANCH_NAME" && git merge --no-edit FETCH_HEAD'
         sh "git push --follow-tags https://${GIT_CREDENTIALS}@github.com/Cumulocity-IoT/cumulocity-dependencies.git ${BRANCH_NAME}"
       }
     }
